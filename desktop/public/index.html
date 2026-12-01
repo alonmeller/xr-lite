@@ -91,6 +91,11 @@ h1{font-size:clamp(28px,5.2vw,46px);letter-spacing:-.025em;line-height:1.05;marg
 #mixer{flex:1;min-height:0;display:flex;gap:10px;padding:0 12px 12px;direction:ltr}
 .strips{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .strips::-webkit-scrollbar{display:none}
+.strips{position:relative}
+.strip .head,.strip .name{touch-action:pan-x}
+.strip.dragging{z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 0 2px var(--orange) inset;transition:box-shadow .15s;opacity:.96}
+.strips.reordering{scroll-snap-type:none}
+.strips.reordering .strip:not(.dragging){transition:transform .18s cubic-bezier(.2,.8,.3,1)}
 .strip{flex:0 0 104px;scroll-snap-align:start;background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;padding:10px 8px 8px;gap:8px;min-height:0}
 .strip.master{flex-basis:112px;background:var(--ink);color:var(--bg)}
 .strip.master .name{background:transparent;color:var(--bg);cursor:default}
@@ -245,6 +250,7 @@ ol.steps code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;b
       <div class="setup-bar">
         <button class="chip" id="selAll" data-t="all"></button>
         <button class="chip" id="selNone" data-t="none"></button>
+        <button class="chip hidden" id="resetOrder" data-t="resetOrder"></button>
         <span class="count" id="selCount"></span>
         <button class="go" id="btnStart" data-t="start"></button>
       </div>
@@ -320,7 +326,7 @@ ol.steps code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;b
 {
 /* =========================== i18n =========================== */
 const T={
- he:{eyebrow:'שלב 1 · ערוצים',pickTitle:'אילו ערוצים פותחים היום?',pickLead:'בחרו רק את מה שצריך — המיקסר יציג רק אותם. אפשר לחזור לכאן בכל רגע.',all:'הכול',none:'נקה',start:'למיקסר ←',
+ he:{eyebrow:'שלב 1 · ערוצים',pickTitle:'אילו ערוצים פותחים היום?',pickLead:'בחרו רק את מה שצריך — המיקסר יציג רק אותם. טיפ: במיקסר, לחיצה ארוכה על שם ערוץ וגרירה ימינה או שמאלה משנה את הסדר.',resetOrder:'סדר מקורי',orderReset:'הסדר חזר ל‑1, 2, 3…',all:'הכול',none:'נקה',start:'למיקסר ←',
   selected:n=>`${n} נבחרו`,searching:'מחפש מיקסר ברשת…',searchingAt:ip=>`מחפש את המיקסר הקבוע ${ip}…`,demo:'הדגמה · אין מיקסר',lost:'אין קשר לתוכנת הגשר',fx:'אפקטים',channels:'ערוצים',
   phone:'לפתוח גם בטלפון או בטאבלט:',phoneHint:'חברו את הטלפון לאותה רשת Wi‑Fi של המחשב והמיקסר, ופתחו את הכתובת בדפדפן. באייפון: שיתוף ← "הוסף למסך הבית". באנדרואיד: ⋮ ← "הוספה למסך הבית".',
   fxTitle:'אפקטים',fxLead:'ארבעת מעבדי האפקטים של ה‑XR18. בכל ערוץ, הכפתורים העגולים (מצב FX) קובעים כמה מהערוץ נשלח לכל אפקט. כאן בוחרים סוג, פריסט פופולרי ומכוונים.',
@@ -352,7 +358,7 @@ const T={
   recHowTitle:'איך מחברים',
   recHow:['חברו את ה‑XR18 לטלפון בכבל USB‑B ל‑USB‑C. כדי לחבר גם דיסק און קי או דיסק נייד — דרך מפצל USB‑C (Hub), רצוי עם חיבור טעינה לטלפון.','לחצו "בחירת תיקייה / דיסק" ובחרו את הדיסק און קי (או תיקייה בטלפון). אנדרואיד יזכור את הבחירה.','לחצו על הכפתור האדום. בכל הקלטה נוצרת תיקייה חדשה עם תאריך ושעה.','עצרו לפני שמנתקים את הדיסק. כדאי לא לסגור את האפליקציה בזמן הקלטה (מסך כבוי זה בסדר).'],
   recNote:'כל ערוץ נשמר כקובץ WAV נפרד (24‑bit) עם שם הערוץ, ו‑"00 MIX.wav" הוא מיקס סטריאו שמחושב בטלפון לפי הפיידרים, הפאן וה‑MUTE — כולל שינויים שעושים בזמן ההקלטה. ה‑MIX לא כולל את ה‑EQ והאפקטים של המיקסר. הערוצים הם מה שה‑XR18 שולח ב‑USB (ברירת מחדל: כניסות 1–16 ו‑AUX 17/18, לפני הפיידר).'},
- en:{eyebrow:'Step 1 · Channels',pickTitle:'Which channels are we using today?',pickLead:'Pick only what you need — the mixer shows just those. You can come back any time.',all:'All',none:'Clear',start:'Open mixer →',
+ en:{eyebrow:'Step 1 · Channels',pickTitle:'Which channels are we using today?',pickLead:'Pick only what you need — the mixer shows just those. Tip: in the mixer, long‑press a channel name and drag left or right to reorder.',resetOrder:'Original order',orderReset:'Order reset to 1, 2, 3…',all:'All',none:'Clear',start:'Open mixer →',
   selected:n=>`${n} selected`,searching:'Looking for the mixer…',searchingAt:ip=>`Looking for your mixer at ${ip}…`,demo:'Demo · no mixer',lost:'Bridge not reachable',fx:'Effects',channels:'Channels',
   phone:'Open on your phone or tablet too:',phoneHint:'Join the same Wi‑Fi as this computer and the mixer, then open the address in any browser. iPhone: Share → "Add to Home Screen". Android: ⋮ → "Add to Home screen".',
   fxTitle:'Effects',fxLead:'The XR18 has four effect processors. On each channel the small knobs (FX view) set how much goes to each effect. Choose a type, a popular preset, and fine‑tune here.',
@@ -623,13 +629,15 @@ function buildStrip(c){
   on(c.base+'/config/name',dn,o);dn();
   const dc=()=>sw.style.background=COLORS[(S[c.base+'/config/color']|0)%8];
   on(c.base+'/config/color',dc,o);dc();
-  name.addEventListener('click',()=>openRename(c));
+  name.addEventListener('click',()=>{if(!suppressClick)openRename(c)});
   const sends=h('div','sends fx');
   for(let i=1;i<=4;i++)sends.appendChild(makeKnob({addrs:`${c.base}/mix/${pad(6+i)}/level`,color:FXCOL[i-1],label:()=>fxShort(i),fmt:fmtDb,owner:o,watch:[`/fx/${i}/type`]}));
   const pan=makeH(c.base+'/mix/pan',{center:true,fmt:fmtPan,resetV:.5,owner:o});
   const fw=h('div','fwrap');const db=h('div','db');
   fw.append(makeScale(),makeFader(c.base+'/mix/fader',db,o),...c.meters.map(makeMeter));
   st.append(head,name,sends,eqKnobs(c,o),pan,fw,db,makeMute(c.base+'/mix/on',st,o));
+  st.dataset.id=c.id;
+  enableReorder(st,[head,name]);
   return st;
 }
 function buildMaster(){
@@ -641,12 +649,78 @@ function buildMaster(){
   st.append(fw,db,makeMute('/lr/mix/on',st,o));
   return st;
 }
+/* --- channel order: long‑press a channel name and drag --- */
+let order=store.get('xrlite.order',null),suppressClick=false;
+function ordered(){
+  const ids=CH.map(c=>c.id);
+  const o=Array.isArray(order)?order.filter(id=>ids.includes(id)):[];
+  ids.forEach(id=>{if(!o.includes(id))o.push(id)});
+  return o.map(id=>CH.find(c=>c.id===id));
+}
+function saveOrder(){
+  const shown=[...$('#strips').children].map(x=>x.dataset.id);
+  let k=0;
+  order=ordered().map(c=>shown.includes(c.id)?shown[k++]:c.id);
+  store.set('xrlite.order',order);updOrderBtn();
+}
+function updOrderBtn(){
+  const custom=Array.isArray(order)&&order.some((id,i)=>id!==CH[i].id);
+  $('#resetOrder').classList.toggle('hidden',!custom);
+}
+function flip(fn,other){
+  const before=other.offsetLeft;fn();const after=other.offsetLeft;
+  other.style.transition='none';other.style.transform=`translateX(${before-after}px)`;
+  void other.offsetWidth;other.style.transition='';other.style.transform='';
+}
+function enableReorder(st,handles){
+  const box=$('#strips');
+  let timer=null,drag=false,pid=null,sx=0,sy=0,startLeft=0,startScroll=0;
+  const cancelTimer=()=>{clearTimeout(timer);timer=null;};
+  const begin=()=>{
+    timer=null;drag=true;suppressClick=true;
+    startLeft=st.offsetLeft;startScroll=box.scrollLeft;
+    st.classList.add('dragging');box.classList.add('reordering');
+    st.style.transform='translateY(0)';
+    try{st.setPointerCapture(pid)}catch(e){}
+    if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+  };
+  handles.forEach(hd=>{
+    hd.addEventListener('pointerdown',e=>{
+      if(e.button>0)return;
+      pid=e.pointerId;sx=e.clientX;sy=e.clientY;cancelTimer();
+      timer=setTimeout(begin,420);
+    });
+    hd.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  st.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerId!==pid)return;
+    if(!drag){if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)cancelTimer();return;}
+    e.preventDefault();
+    const r=box.getBoundingClientRect();
+    if(e.clientX<r.left+48)box.scrollLeft-=12;else if(e.clientX>r.right-48)box.scrollLeft+=12;
+    const want=startLeft+(e.clientX-sx)+(box.scrollLeft-startScroll);
+    const prev=st.previousElementSibling,next=st.nextElementSibling;
+    if(prev&&want<prev.offsetLeft+prev.offsetWidth/2)flip(()=>box.insertBefore(st,prev),prev);
+    else if(next&&want+st.offsetWidth>next.offsetLeft+next.offsetWidth/2)flip(()=>box.insertBefore(next,st),next);
+    st.style.transform=`translateX(${want-st.offsetLeft}px)`;
+  });
+  const end=e=>{
+    if(e.pointerId!==pid)return;
+    cancelTimer();pid=null;
+    if(!drag)return;
+    drag=false;st.classList.remove('dragging');st.style.transform='';box.classList.remove('reordering');
+    saveOrder();setTimeout(()=>{suppressClick=false},80);
+  };
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+}
+
 let selected=new Set(store.get('xrlite.sel',['ch01','ch02','ch03','ch04','ch05','ch06','ch07','ch08']));
 let view=store.get('xrlite.view','fx');
 function openMixer(){
   clearOwner('mixer');meterEls.length=0;
   const box=$('#strips');box.innerHTML='';
-  for(const c of CH)if(selected.has(c.id))box.appendChild(buildStrip(c));
+  for(const c of ordered())if(selected.has(c.id))box.appendChild(buildStrip(c));
   $('#masterBox').innerHTML='';$('#masterBox').appendChild(buildMaster());
   $('#setup').classList.add('hidden');$('#mixer').classList.remove('hidden');
   ['#btnFx','#btnCh','#segView'].forEach(s=>$(s).classList.remove('hidden'));
@@ -976,6 +1050,7 @@ window.xrBack=function(){
 $('#btnStart').addEventListener('click',()=>{store.set('xrlite.sel',[...selected]);openMixer()});
 $('#selAll').addEventListener('click',()=>{CH.forEach(c=>selected.add(c.id));updCount()});
 $('#selNone').addEventListener('click',()=>{selected.clear();updCount()});
+$('#resetOrder').addEventListener('click',()=>{order=null;store.set('xrlite.order',null);updOrderBtn();toast(t('orderReset'))});
 $('#btnCh').addEventListener('click',openSetup);
 $('#btnFx').addEventListener('click',()=>openSheet('#fxSheet'));
 $('#btnSet').addEventListener('click',openSettings);
@@ -986,7 +1061,7 @@ $('#renameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveRename()
 document.querySelectorAll('#segView button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
-buildTiles();buildPad();applyLang();requestAnimationFrame(meterLoop);
+buildTiles();buildPad();applyLang();updOrderBtn();requestAnimationFrame(meterLoop);
 start();
 }
 </script>
