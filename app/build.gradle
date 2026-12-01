@@ -1,0 +1,51 @@
+plugins {
+  id 'com.android.application'
+}
+
+// the web UI is shared with the desktop bridge: copy it into the app's assets on every build
+tasks.register('copyWebUi', Copy) {
+  from "$rootDir/desktop/public"
+  into "$projectDir/src/main/assets/www"
+}
+preBuild.dependsOn copyWebUi
+
+android {
+  namespace 'com.alonmeller.xrlite'
+  compileSdk 34
+
+  defaultConfig {
+    applicationId 'com.alonmeller.xrlite'
+    minSdk 24
+    targetSdk 34
+    versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+    versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+  }
+
+  signingConfigs {
+    release {
+      storeFile file('xrlite.keystore')
+      storePassword 'xrlite-sideload'
+      keyAlias 'xrlite'
+      keyPassword 'xrlite-sideload'
+    }
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig signingConfigs.release
+    }
+  }
+
+  buildFeatures { buildConfig true }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+
+  lint {
+    abortOnError false
+    checkReleaseBuilds false
+  }
+}

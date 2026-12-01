@@ -1,0 +1,8 @@
+{
+  "name": "xr-lite",
+  "version": "1.0.0",
+  "description": "XR·LITE — simple, beautiful mixer for Behringer XR18 / XR16 / XR12",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
