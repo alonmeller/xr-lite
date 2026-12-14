@@ -70,7 +70,7 @@
     },
     "dmg": {
       "artifactName": "XR-LITE-${arch}.dmg",
-      "title": "XR-LITE"
+      "title": "XR-LITE ${arch}"
     }
   }
 }
