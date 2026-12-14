@@ -61,10 +61,14 @@ jobs:
       - run: npx electron-builder --mac --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Name the installers
+        run: |
+          mv dist/XR-LITE-arm64.dmg "dist/XR-LITE-Mac-AppleSilicon.dmg"
+          mv dist/XR-LITE-x64.dmg "dist/XR-LITE-Mac-Intel.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: desktop/dist/XR-LITE.dmg
+          path: desktop/dist/XR-LITE-Mac-*.dmg
 
   release:
     needs: [android, windows, mac]
@@ -83,10 +87,11 @@ jobs:
           body: |
             **Android:** XR-LITE.apk — open it on the phone to install.
             **Windows:** XR-LITE-Setup.exe — if SmartScreen warns: "More info" → "Run anyway".
-            **Mac:** XR-LITE.dmg — drag XR-LITE to Applications. First launch: right-click the app → Open
+            **Mac:** XR-LITE-Mac-AppleSilicon.dmg (M1/M2/M3/M4) or XR-LITE-Mac-Intel.dmg — drag XR-LITE to Applications. First launch: right-click the app → Open
             (on macOS 15: System Settings → Privacy & Security → "Open Anyway").
           files: |
             out/XR-LITE.apk
             out/XR-LITE-Setup.exe
-            out/XR-LITE.dmg
+            out/XR-LITE-Mac-AppleSilicon.dmg
+            out/XR-LITE-Mac-Intel.dmg
           make_latest: true
