@@ -391,5 +391,5 @@ sock.bind(0, () => {
 server.on('error', e => {
   if (e.code === 'EADDRINUSE') console.log(`\n  Port ${HTTP_PORT} is busy — XR·LITE may already be running. Open http://localhost:${HTTP_PORT}\n`);
   else console.log(e);
-  process.exit(1);
+  if (!process.versions.electron) process.exit(1);   // inside the desktop app: keep the window, use the running bridge
 });

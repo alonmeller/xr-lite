@@ -17,6 +17,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.content.ClipData;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -28,7 +30,8 @@ import java.io.InputStream;
 
 public class MainActivity extends Activity {
   private static final String TAG = "XR-LITE";
-  private static final int REQ_TREE = 1, REQ_MIC = 2;
+  private static final int REQ_TREE = 1, REQ_MIC = 2, REQ_FILES = 3;
+  private ValueCallback<Uri[]> fileCallback;
   private static final String URL = "http://127.0.0.1:" + Bridge.HTTP_PORT + "/";
 
   // one bridge + recorder for the whole process (survives activity re-creation)
@@ -61,11 +64,27 @@ public class MainActivity extends Activity {
     s.setSupportZoom(false);
     s.setBuiltInZoomControls(false);
     s.setTextZoom(100);
+    s.setMediaPlaybackRequiresUserGesture(false);
+    s.setAllowContentAccess(true);
     web.setBackgroundColor(Color.parseColor("#e8e7e2"));
     web.addJavascriptInterface(new JsApi(), "XRNative");
     web.setWebViewClient(new WebViewClient() {
       @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
         if (req.isForMainFrame()) v.postDelayed(new Runnable() { public void run() { web.loadUrl(URL); } }, 700);
+      }
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      // <input type=file> for the music player: pick one or many audio files
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+        if (fileCallback != null) fileCallback.onReceiveValue(null);
+        fileCallback = cb;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("audio/*");
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+        try { startActivityForResult(Intent.createChooser(i, "XR·LITE"), REQ_FILES); }
+        catch (Exception e) { fileCallback = null; return false; }
+        return true;
       }
     });
     setContentView(web);
@@ -143,6 +162,21 @@ public class MainActivity extends Activity {
 
   @Override protected void onActivityResult(int req, int res, Intent data) {
     super.onActivityResult(req, res, data);
+    if (req == REQ_FILES) {
+      Uri[] out = null;
+      if (res == RESULT_OK && data != null) {
+        ClipData cd = data.getClipData();
+        if (cd != null && cd.getItemCount() > 0) {
+          out = new Uri[cd.getItemCount()];
+          for (int k = 0; k < out.length; k++) out[k] = cd.getItemAt(k).getUri();
+        } else if (data.getData() != null) {
+          out = new Uri[]{data.getData()};
+        }
+      }
+      if (fileCallback != null) fileCallback.onReceiveValue(out);
+      fileCallback = null;
+      return;
+    }
     if (req == REQ_TREE && res == RESULT_OK && data != null && data.getData() != null) {
       Uri u = data.getData();
       try {

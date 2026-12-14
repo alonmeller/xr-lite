@@ -5,3 +5,5 @@ local.properties
 .idea/
 app/src/main/assets/www/
 desktop/config.json
+desktop/node_modules/
+desktop/dist/

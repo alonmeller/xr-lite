@@ -1,8 +1,52 @@
 {
   "name": "xr-lite",
+  "productName": "XR-LITE",
   "version": "1.0.0",
   "description": "XR·LITE — simple, beautiful mixer for Behringer XR18 / XR16 / XR12",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "license": "MIT"
+  "author": "Alon Meller",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.alonmeller.xrlite",
+    "productName": "XR-LITE",
+    "copyright": "Alon Meller",
+    "files": ["main.js", "server.js", "public/**/*", "build/icon.png", "package.json"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "afterPack": "build/afterPack.js",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "XR-LITE",
+      "artifactName": "XR-LITE-Setup.exe"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "icon": "build/icon.png",
+      "category": "public.app-category.music",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "artifactName": "XR-LITE.dmg",
+      "title": "XR-LITE"
+    }
+  }
 }

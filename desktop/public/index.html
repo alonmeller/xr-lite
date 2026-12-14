@@ -200,6 +200,41 @@ ol.steps code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;b
 .recbig i{width:44px;height:44px;border-radius:50%;background:var(--red);transition:all .2s}
 .recbig.on i{border-radius:10px;width:36px;height:36px}
 .recbig:active{transform:scale(.96)}
+/* player */
+.chip.play{display:flex;align-items:center;gap:6px}
+.chip.play.on{background:var(--ink);color:var(--bg)}
+.eqbars{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.eqbars i{width:3px;height:4px;background:currentColor;border-radius:1px}
+.chip.play.on .eqbars i{animation:bar .8s ease-in-out infinite}
+.chip.play.on .eqbars i:nth-child(2){animation-delay:-.3s}.chip.play.on .eqbars i:nth-child(3){animation-delay:-.55s}
+@keyframes bar{0%,100%{height:3px}50%{height:12px}}
+.np{display:flex;align-items:center;gap:14px;direction:ltr}
+.np .art{width:64px;height:64px;border-radius:16px;background:var(--ink);display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
+.np .art::before{content:"";width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--orange) 0 5px,#2a2a2a 6px 100%);box-shadow:0 0 0 1px #3a3a3a}
+.np.playing .art::before{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.np .ttl{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .sub2{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+.seek{display:flex;align-items:center;gap:10px;direction:ltr;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seek .hs{flex:1}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr;margin:6px 0 4px}
+.tbtn{appearance:none;border:0;width:52px;height:52px;border-radius:50%;background:var(--panel2);font-size:18px;cursor:pointer;display:grid;place-items:center}
+.tbtn.big{width:72px;height:72px;background:var(--ink);color:var(--bg);font-size:24px}
+.tbtn.small{width:auto;height:40px;border-radius:999px;padding:0 14px;font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.tbtn.on{background:var(--orange);color:#fff}
+.tbtn:active{transform:scale(.95)}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.song{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--panel);box-shadow:var(--shadow);cursor:pointer;direction:ltr}
+.song .no{font-family:var(--mono);font-size:11px;color:var(--muted);width:22px}
+.song .nm{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.song .du{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.song .x{appearance:none;border:0;background:transparent;color:var(--muted);font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.song.cur{background:var(--ink);color:var(--bg)}
+.song.cur .no,.song.cur .du,.song.cur .x{color:var(--bg);opacity:.7}
+.auxbox{display:flex;align-items:center;gap:10px;direction:ltr}
+.auxbox .hs{flex:1}
+.auxbox .mute{width:64px;padding:9px 0}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
 /* PIN lock */
 .lock{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 .dots{display:flex;gap:14px;direction:ltr;height:16px}
@@ -214,7 +249,12 @@ ol.steps code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;b
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fade .2s;white-space:nowrap}
+html[lang=he] .tbtn.small:not(#pFade){font-family:var(--sans);letter-spacing:0;font-size:13px}
+.chip .sm{display:none}
 @media (max-width:560px){
+  .chip .lg{display:none} .chip .sm{display:inline;font-size:15px}
+  #btnFx,#btnCh{width:34px;padding:0;display:grid;place-items:center}
+  .status .txt{display:none} .status{padding:0;width:34px;height:34px;justify-content:center;flex:none}
   .top{padding:10px 8px 8px;gap:6px}
   .logo{display:none}
   .chip{padding:8px 9px;font-size:10px}
@@ -237,6 +277,7 @@ ol.steps code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;b
     <div class="seg hidden" id="segView"><button data-v="fx" class="on">FX</button><button data-v="eq">EQ</button></div>
     <button class="chip hidden" id="btnFx"></button>
     <button class="chip hidden" id="btnCh"></button>
+    <button class="chip play" id="btnPlay" aria-label="player"><span class="eqbars"><i></i><i></i><i></i></span><span id="playTxt">♪</span></button>
     <button class="chip rec hidden" id="btnRec"><span class="rdot"></span><span id="recTxt">REC</span></button>
     <button class="chip icon" id="btnSet" aria-label="settings">⚙︎</button>
   </header>
@@ -312,6 +353,39 @@ ol.steps code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;b
   </div>
 </div>
 
+<!-- player -->
+<div class="sheet hidden" id="playSheet">
+  <div class="sheet-card" style="width:min(620px,100%)">
+    <div class="grab"></div>
+    <div class="sheet-head"><div><div class="eyebrow">AUX 17‑18 · BLUETOOTH</div><h2 data-t="plTitle"></h2></div><div class="spacer"></div><button class="chip dark" data-close data-t="close"></button></div>
+    <div class="card" style="margin-top:12px">
+      <div class="np" id="np"><div class="art"></div><div style="min-width:0;flex:1"><div class="ttl" id="npTitle"></div><div class="sub2" id="npSub"></div></div></div>
+      <div class="seek"><span id="tCur">0:00</span><div id="seekBox" style="flex:1"></div><span id="tDur">0:00</span></div>
+      <div class="transport">
+        <button class="tbtn" id="pPrev" aria-label="previous">⏮</button>
+        <button class="tbtn big" id="pPlay" aria-label="play">▶</button>
+        <button class="tbtn" id="pNext" aria-label="next">⏭</button>
+      </div>
+      <div class="transport" style="flex-wrap:wrap">
+        <button class="tbtn small" id="pFade">FADE OUT</button>
+        <button class="tbtn small" id="pAuto"></button>
+        <button class="tbtn small" id="pRepeat"></button>
+      </div>
+      <div class="lbl" style="margin-top:10px" data-t="plVol"></div><div id="volBox"></div>
+    </div>
+    <div class="card sec"><div class="lbl" data-t="plAux"></div><div class="auxbox" id="auxBox"></div></div>
+    <div class="sec">
+      <div class="row" style="direction:inherit;margin:0">
+        <label class="chip accent" style="display:inline-flex;align-items:center"><span data-t="plAdd"></span><input type="file" id="pFiles" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" multiple hidden></label>
+        <button class="chip" id="pClear" data-t="plClear"></button>
+        <span class="count" id="pCount"></span>
+      </div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <p class="hint" data-t="plHint"></p>
+  </div>
+</div>
+
 <!-- PIN lock -->
 <div class="lock hidden" id="lock">
   <div class="logo" style="display:block;font-size:22px">XR<i>·</i>LITE</div>
@@ -352,6 +426,8 @@ const T={
   secPhone:'פתיחה בטלפון',secLang:'שפה',demoSettings:'במצב הדגמה אין גשר פעיל — ההגדרות כאן יעבדו כשתפעילו את XR·LITE במחשב.',
   pinEnter:'הקלידו את קוד ה‑PIN',pinWrong:'קוד שגוי',pinWait:s=>`יותר מדי ניסיונות. נסו שוב בעוד ${s} שניות`,
   applied:'הוגדר',recApplied:'האפקטים הוגדרו',saved:'נשמר',
+  plTitle:'נגן',plVol:'עוצמת הנגן',plAux:'ערוץ הרסיבר במיקסר (AUX 17‑18)',plAdd:'+ הוספת שירים',plClear:'ניקוי',plSongs:n=>`${n} שירים`,plEmpty:'אין עדיין שירים. לחצו "+ הוספת שירים" ובחרו קבצי MP3 או WAV מהמכשיר.',plNothing:'לא נבחר שיר',plAuto:'המשך אוטומטי',plRepeat:'חזרה',plNoRepeat:'ללא חזרה',plRepeatOne:'חזרה על שיר',plRepeatAll:'חזרה על הכול',plAdded:n=>`נוספו ${n} שירים`,plBad:'הקובץ לא נתמך במכשיר הזה',plQuota:'אין מספיק מקום לשמור את השיר באפליקציה — הוא יתנגן עד שתסגרו אותה.',
+  plHint:'הנגן מנגן ליציאת הסאונד של המכשיר הזה. כדי שהמוזיקה תגיע למיקסר: חברו רסיבר בלוטות׳ לכניסות AUX 17/18 של ה‑XR18, וצמדו אליו את הטלפון או המחשב (הגדרות ← בלוטות׳). השירים נשמרים באפליקציה ויישארו ברשימה גם אחרי סגירה. שימו לב: אם הטלפון מחובר גם בכבל USB למיקסר (להקלטה), אנדרואיד עלול לשלוח את הסאונד ל‑USB במקום לבלוטות׳.',
   recTitle:'הקלטה רב‑ערוצית',recPick:'בחירת תיקייה / דיסק',recDev:'כרטיס USB',recCh:'ערוצים',recTo:'שמירה אל',recLast:'הקלטה אחרונה',recNone:'לא מחובר',recNoFolder:'לא נבחרה',recSize:'נכתב',
   recLimited:n=>`הטלפון הזה מאפשר ${n} ערוצים — יוקלטו ערוצים 1–${n}.`,recClip:'המיקס עבר את 0dB (קליפינג) — כדאי להוריד קצת את ה‑MAIN.',
   recErrs:{nousb:'ה‑XR18 לא מחובר לטלפון בכבל USB.',nofolder:'בחרו קודם לאן לשמור (דיסק און קי, דיסק נייד או תיקייה בטלפון).',open:'לא הצלחתי לפתוח את כרטיס הקול של ה‑XR18. נתקו וחברו את הכבל ונסו שוב.',perm:'צריך לאשר הרשאת "מיקרופון" — כך אנדרואיד מאפשר להקליט מכרטיס USB.',picker:'לא הצלחתי לפתוח את בוחר התיקיות.',folder:'לא הצלחתי ליצור תיקייה בכונן שנבחר.',read:'ההקלטה נעצרה — החיבור ל‑USB נקטע. הקבצים שהוקלטו עד כאן נשמרו.',io:'שגיאת כתיבה לדיסק: '},
@@ -384,6 +460,8 @@ const T={
   secPhone:'Open on a phone',secLang:'Language',demoSettings:'Demo mode has no bridge running — these settings work once XR·LITE runs on your computer.',
   pinEnter:'Enter the PIN code',pinWrong:'Wrong PIN',pinWait:s=>`Too many attempts. Try again in ${s} s`,
   applied:'Applied',recApplied:'Effects set up',saved:'Saved',
+  plTitle:'Player',plVol:'Player volume',plAux:'Receiver channel on the mixer (AUX 17‑18)',plAdd:'+ Add songs',plClear:'Clear',plSongs:n=>`${n} songs`,plEmpty:'No songs yet. Tap "+ Add songs" and pick MP3 or WAV files from this device.',plNothing:'No song selected',plAuto:'Auto‑continue',plRepeat:'Repeat',plNoRepeat:'No repeat',plRepeatOne:'Repeat one',plRepeatAll:'Repeat all',plAdded:n=>`Added ${n} songs`,plBad:'This file is not supported on this device',plQuota:'Not enough space to keep the song in the app — it plays until you close it.',
+  plHint:'The player plays to this device’s sound output. To get the music into the mixer: plug a Bluetooth receiver into AUX 17/18 on the XR18 and pair this phone or computer with it (Settings → Bluetooth). Songs are kept in the app and stay in the list after closing. Note: if the phone is also connected to the mixer by USB (for recording), Android may send the sound to USB instead of Bluetooth.',
   recTitle:'Multitrack recording',recPick:'Choose folder / drive',recDev:'USB device',recCh:'Channels',recTo:'Saving to',recLast:'Last recording',recNone:'Not connected',recNoFolder:'Not chosen',recSize:'Written',
   recLimited:n=>`This phone allows ${n} channels — channels 1–${n} will be recorded.`,recClip:'The mix went over 0 dB (clipping) — pull MAIN down a little.',
   recErrs:{nousb:'The XR18 is not connected to the phone by USB.',nofolder:'Choose where to save first (USB stick, portable drive or a phone folder).',open:'Could not open the XR18 audio interface. Unplug and replug the cable and try again.',perm:'Please allow "Microphone" — that is how Android allows recording from a USB interface.',picker:'Could not open the folder picker.',folder:'Could not create a folder on the chosen drive.',read:'Recording stopped — the USB connection was interrupted. Everything up to that point is saved.',io:'Disk write error: '},
@@ -499,6 +577,7 @@ function emit(a){const l=U.get(a);if(l)for(const x of [...l])x.fn(S[a]);}
 const pending=new Map();let flushT=null;
 function setP(a,v,type='f'){
   S[a]=v;emit(a);
+  if(a.startsWith('__'))return;   // local-only values (player)
   if(mode==='demo'){demoHook(a,v);return;}
   if(mode!=='live')return;
   pending.set(a,{a,v,type});
@@ -944,8 +1023,8 @@ function renderUrls(){
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(e=>{const v=t(e.dataset.t);if(typeof v==='string')e.textContent=v});
-  $('#btnFx').textContent=t('fx');$('#btnCh').textContent=t('channels');
-  updCount();renderStatus();buildFx();
+  $('#btnFx').innerHTML=`<span class="lg">${esc(t('fx'))}</span><span class="sm">✦</span>`;$('#btnCh').innerHTML=`<span class="lg">${esc(t('channels'))}</span><span class="sm">☰</span>`;
+  updCount();renderStatus();buildFx();if(typeof renderNow==='function'&&$('#npTitle'))renderNow();
   if(!$('#mixer').classList.contains('hidden'))openMixer();
 }
 
@@ -1006,6 +1085,135 @@ function startDemo(){
   },50);
 }
 
+/* =========================== music player (AUX 17/18 via Bluetooth) =========================== */
+const audio=new Audio();audio.preload='auto';
+let songs=[];               // {id,name,size,dur,blob?}
+let curIdx=-1,curUrl=null,autoNext=store.get('xrlite.pl.auto',true),repeat=store.get('xrlite.pl.repeat',0),fading=false;
+let plVol=store.get('xrlite.pl.vol',1);audio.volume=plVol;
+const fmtT=s=>{if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+':'+pad(s%60)};
+/* IndexedDB: keeps the song files inside the app */
+let dbp=null;
+function db(){
+  if(dbp)return dbp;
+  dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('xrlite-player',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('songs',{keyPath:'id'})};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e)}});
+  return dbp;
+}
+async function dbAll(){try{const d=await db();return await new Promise((res,rej)=>{const q=d.transaction('songs').objectStore('songs').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}catch(e){return []}}
+async function dbPut(o){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction('songs','readwrite');tx.objectStore('songs').put(o);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+async function dbDel(id){try{const d=await db();await new Promise(res=>{const tx=d.transaction('songs','readwrite');tx.objectStore('songs').delete(id);tx.oncomplete=res;tx.onerror=res})}catch(e){}}
+function saveOrderPl(){store.set('xrlite.pl.order',songs.map(x=>x.id));}
+async function loadSongs(){
+  const all=await dbAll();const ord=store.get('xrlite.pl.order',[]);
+  all.sort((a,b)=>{const ia=ord.indexOf(a.id),ib=ord.indexOf(b.id);return (ia<0?1e9:ia)-(ib<0?1e9:ib)||a.added-b.added});
+  songs=all;renderPlaylist();renderNow();
+}
+function probeDur(blob){return new Promise(res=>{const a=new Audio();const u=URL.createObjectURL(blob);let done=false;
+  const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(u);res(v)};
+  a.preload='metadata';a.onloadedmetadata=()=>fin(a.duration);a.onerror=()=>fin(null);setTimeout(()=>fin(null),8000);a.src=u;})}
+async function addFiles(files){
+  let n=0;
+  for(const f of files){
+    const dur=await probeDur(f);
+    if(dur===null){toast(t('plBad')+': '+f.name);continue;}
+    const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.[^.]+$/,''),size:f.size,dur,added:Date.now(),blob:f};
+    try{await dbPut(o);}catch(e){toast(t('plQuota'));}
+    songs.push(o);n++;
+  }
+  saveOrderPl();renderPlaylist();if(n)toast(t('plAdded')(n));
+  if(curIdx<0&&songs.length)select(0,false);
+}
+function select(i,play=true){
+  if(i<0||i>=songs.length)return;
+  curIdx=i;const sng=songs[i];
+  if(curUrl)URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(sng.blob);audio.src=curUrl;
+  if(play)audio.play().catch(()=>{});
+  renderNow();renderPlaylist();
+}
+function playPause(){
+  if(curIdx<0){if(songs.length)select(0);return;}
+  if(audio.paused)audio.play().catch(()=>{});else audio.pause();
+}
+function next(manual){
+  if(!songs.length)return;
+  if(!manual&&repeat===1){audio.currentTime=0;audio.play();return;}
+  let i=curIdx+1;
+  if(i>=songs.length){if(repeat===2||manual)i=0;else{renderNow();return;}}
+  select(i);
+}
+function prev(){if(audio.currentTime>3){audio.currentTime=0;return;}select(Math.max(0,curIdx-1));}
+function fadeOut(){
+  if(audio.paused||fading)return;fading=true;const v0=audio.volume,t0=performance.now(),D=3000;
+  const step=()=>{const k=Math.min(1,(performance.now()-t0)/D);audio.volume=v0*(1-k)*(1-k);
+    if(k<1&&!audio.paused)requestAnimationFrame(step);else{audio.pause();audio.volume=plVol;fading=false;}};
+  requestAnimationFrame(step);
+}
+audio.addEventListener('ended',()=>{if(autoNext||repeat===1)next(false);else renderNow();});
+['play','pause','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,renderNow));
+audio.addEventListener('timeupdate',()=>{S['__pl/pos']=audio.duration?audio.currentTime/audio.duration:0;if(!seekDrag)emit('__pl/pos');$('#tCur').textContent=fmtT(audio.currentTime);updPlayChip();});
+let seekDrag=false;
+function renderNow(){
+  const sng=songs[curIdx];const playing=!audio.paused&&!!sng;
+  $('#npTitle').textContent=sng?sng.name:t('plNothing');
+  $('#npSub').textContent=sng?`${curIdx+1} / ${songs.length} · ${fmtT(sng.dur)}`:'';
+  $('#np').classList.toggle('playing',playing);
+  $('#pPlay').textContent=playing?'⏸':'▶';
+  $('#tDur').textContent=fmtT(audio.duration||(sng&&sng.dur)||0);
+  $('#pAuto').textContent=t('plAuto');$('#pAuto').classList.toggle('on',autoNext);
+  $('#pRepeat').textContent=[t('plNoRepeat'),t('plRepeatOne'),t('plRepeatAll')][repeat];$('#pRepeat').classList.toggle('on',repeat>0);
+  updPlayChip();
+}
+function updPlayChip(){
+  const playing=!audio.paused&&curIdx>=0;
+  $('#btnPlay').classList.toggle('on',playing);
+  $('#playTxt').textContent=playing?fmtT(audio.currentTime):'♪';
+}
+function renderPlaylist(){
+  const box=$('#plist');box.innerHTML='';
+  $('#pCount').textContent=songs.length?t('plSongs')(songs.length):'';
+  if(!songs.length){box.appendChild(h('div','empty',esc(t('plEmpty'))));return;}
+  songs.forEach((sng,i)=>{
+    const r=h('div','song'+(i===curIdx?' cur':''),`<span class="no">${pad(i+1)}</span><span class="nm"></span><span class="du">${fmtT(sng.dur)}</span>`);
+    r.querySelector('.nm').textContent=sng.name;
+    const x=h('button','x','×');x.setAttribute('aria-label','remove');
+    x.addEventListener('click',async e=>{e.stopPropagation();
+      if(i===curIdx){audio.pause();audio.removeAttribute('src');curIdx=-1;}
+      else if(i<curIdx)curIdx--;
+      songs.splice(i,1);await dbDel(sng.id);saveOrderPl();renderPlaylist();renderNow();});
+    r.appendChild(x);
+    r.addEventListener('click',()=>select(i));
+    box.appendChild(r);
+  });
+}
+function buildPlayer(){
+  // seek bar + volume use the same slider control as the mixer
+  const sk=makeH('__pl/pos',{fmt:()=>'',resetV:0,owner:'static'});sk.style.height='22px';
+  sk.addEventListener('pointerdown',()=>{seekDrag=true});
+  const endSeek=()=>{if(!seekDrag)return;seekDrag=false;if(audio.duration)audio.currentTime=(S['__pl/pos']||0)*audio.duration;};
+  sk.addEventListener('pointerup',endSeek);sk.addEventListener('pointercancel',endSeek);
+  $('#seekBox').appendChild(sk);
+  S['__pl/vol']=plVol;
+  const vol=makeH('__pl/vol',{fmt:v=>Math.round((v??1)*100)+'%',resetV:1,owner:'static'});
+  on('__pl/vol',v=>{plVol=v;if(!fading)audio.volume=v;store.set('xrlite.pl.vol',v)});
+  $('#volBox').appendChild(vol);
+  // AUX 17/18 fader + mute right inside the player
+  $('#auxBox').append(makeH('/rtn/aux/mix/fader',{fmt:v=>fmtDb(v??0)+' dB',resetV:.75,owner:'static'}),makeMute('/rtn/aux/mix/on',null,'static'));
+  $('#pPlay').addEventListener('click',playPause);$('#pNext').addEventListener('click',()=>next(true));$('#pPrev').addEventListener('click',prev);
+  $('#pFade').addEventListener('click',fadeOut);
+  $('#pAuto').addEventListener('click',()=>{autoNext=!autoNext;store.set('xrlite.pl.auto',autoNext);renderNow()});
+  $('#pRepeat').addEventListener('click',()=>{repeat=(repeat+1)%3;store.set('xrlite.pl.repeat',repeat);renderNow()});
+  $('#pFiles').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f)});
+  $('#pClear').addEventListener('click',async()=>{audio.pause();audio.removeAttribute('src');curIdx=-1;for(const x of songs)await dbDel(x.id);songs=[];saveOrderPl();renderPlaylist();renderNow();});
+  $('#btnPlay').addEventListener('click',()=>{renderPlaylist();renderNow();openSheet('#playSheet')});
+  if('mediaSession' in navigator){try{
+    navigator.mediaSession.setActionHandler('play',()=>audio.play());navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
+    navigator.mediaSession.setActionHandler('nexttrack',()=>next(true));navigator.mediaSession.setActionHandler('previoustrack',prev);}catch(e){}}
+  audio.addEventListener('play',()=>{if('mediaSession' in navigator&&songs[curIdx]){try{navigator.mediaSession.metadata=new MediaMetadata({title:songs[curIdx].name,artist:'XR·LITE'})}catch(e){}}});
+  loadSongs();
+}
+
 /* =========================== recording (Android app only) =========================== */
 const NATIVE=!!window.XRNative;
 let rec={};
@@ -1061,7 +1269,7 @@ $('#renameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveRename()
 document.querySelectorAll('#segView button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
-buildTiles();buildPad();applyLang();updOrderBtn();requestAnimationFrame(meterLoop);
+buildTiles();buildPad();buildPlayer();applyLang();updOrderBtn();requestAnimationFrame(meterLoop);
 start();
 }
 </script>
